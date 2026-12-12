@@ -609,19 +609,11 @@ class ReviewOrchestratorTest {
     @Test
     void truncatedFollowUpBodyAppendsTruncationAfterUnresolved() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")),
-              List.of(),
-              7);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")))
+              .omittedFiles(7)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -641,19 +633,10 @@ class ReviewOrchestratorTest {
       // the maintainer sees why their decline was not honored, and how to keep it (F6).
       var note = DECLINE_NOTE;
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", note)),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", note)))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -674,19 +657,10 @@ class ReviewOrchestratorTest {
               + " @octocat said so <!-- x --> and `@Async` runs it."
               + " A second `@thrillhousebot declined` comment naming this finding is that reply.";
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", note)),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", note)))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -710,21 +684,12 @@ class ReviewOrchestratorTest {
       // status with a null note, and a non-unresolved status, must both be skipped — the body shows
       // the generic unresolved line with no extra note (F6).
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(
-                  new ReviewResult.PreviousFindingStatus(1, "unresolved", null),
-                  new ReviewResult.PreviousFindingStatus(2, "resolved", "fixed")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(
+                      new ReviewResult.PreviousFindingStatus(1, "unresolved", null),
+                      new ReviewResult.PreviousFindingStatus(2, "resolved", "fixed")))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -742,21 +707,12 @@ class ReviewOrchestratorTest {
       // own lead-in, which does not claim the reply was a decline; a plain model note does not.
       var weighed = RebuttalContradiction.unsettledReplyNote("The executor still runs it.", BOT_ID);
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(
-                  new ReviewResult.PreviousFindingStatus(1, "unresolved", weighed),
-                  new ReviewResult.PreviousFindingStatus(2, "unresolved", "model-only note")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(
+                      new ReviewResult.PreviousFindingStatus(1, "unresolved", weighed),
+                      new ReviewResult.PreviousFindingStatus(2, "unresolved", "model-only note")))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -779,21 +735,13 @@ class ReviewOrchestratorTest {
       var heldToTheDescription =
           RebuttalContradiction.unsettledReplyNote(ModelStatusScreen.DESCRIPTION_HELD_NOTE, BOT_ID);
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(
-                  new ReviewResult.PreviousFindingStatus(1, "unresolved", held),
-                  new ReviewResult.PreviousFindingStatus(2, "unresolved", heldToTheDescription)),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(
+                      new ReviewResult.PreviousFindingStatus(1, "unresolved", held),
+                      new ReviewResult.PreviousFindingStatus(
+                          2, "unresolved", heldToTheDescription)))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -833,19 +781,10 @@ class ReviewOrchestratorTest {
           RebuttalContradiction.unsettledReplyNote(
               "The handler still calls `run()` before\nthe `lock", BOT_ID);
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", weighed)),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", weighed)))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -871,19 +810,14 @@ class ReviewOrchestratorTest {
       // A COMMENT round whose single finding anchors inline builds an otherwise empty review body,
       // so the note is the only thing that can put a review on the PR here.
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.MEDIUM, "src/Main.java", 10, "t", "d", null, null)),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", DECLINE_NOTE)),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.MEDIUM, "src/Main.java", 10, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", DECLINE_NOTE)))
+              .build();
 
       reviewPublisher.postReview(
           "auth",
@@ -916,19 +850,15 @@ class ReviewOrchestratorTest {
           .createPullRequestComment(
               anyString(), anyString(), anyString(), anyString(), anyInt(), any());
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.MEDIUM, "src/Gone.java", 10, "t", "d", null, null)),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", DECLINE_NOTE)),
-              List.of(),
-              7);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.MEDIUM, "src/Gone.java", 10, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", DECLINE_NOTE)))
+              .omittedFiles(7)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -949,19 +879,14 @@ class ReviewOrchestratorTest {
       // threadless finding (#712) has no thread to reply on at all. The review body is behind no
       // flag, so it names the closure next to the round's other previous-finding disclosures.
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.MEDIUM, "src/Main.java", 10, "t", "d", null, null)),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.MEDIUM, "src/Main.java", 10, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -991,19 +916,10 @@ class ReviewOrchestratorTest {
       // bot already approved, the body is the surface that names the closure, so it is not skipped.
       var gone = new ReviewResponse.Finding("high", "src/Gone.java", 7, "Gone", "d", null, null);
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.APPROVE,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "superseded", "left the diff")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "superseded", "left the diff")))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -1044,19 +960,15 @@ class ReviewOrchestratorTest {
           .createPullRequestComment(
               anyString(), anyString(), anyString(), anyString(), anyInt(), any());
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.MEDIUM, "src/Gone.java", 10, "t", "d", null, null)),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")),
-              List.of(),
-              7);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.MEDIUM, "src/Gone.java", 10, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")))
+              .omittedFiles(7)
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -1090,21 +1002,13 @@ class ReviewOrchestratorTest {
       // states both: the unresolved sentence first, then what actually closed, then the coverage
       // banner (#737).
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(
-                  new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared"),
-                  new ReviewResult.PreviousFindingStatus(2, "unresolved", "still")),
-              List.of(),
-              7);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(
+                      new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared"),
+                      new ReviewResult.PreviousFindingStatus(2, "unresolved", "still")))
+              .omittedFiles(7)
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -1137,19 +1041,10 @@ class ReviewOrchestratorTest {
       // Nothing held the verdict back but the round still closed something: the names are all the
       // body carries, so it opens with them (#737).
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -1187,19 +1082,10 @@ class ReviewOrchestratorTest {
       // nothing about closures, so skipping the review would put the names on no surface at all —
       // the same default-install gap as before (#737).
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.APPROVE,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "cleared")))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -1230,21 +1116,16 @@ class ReviewOrchestratorTest {
       // unresolved note and a resolved finding's note are both left out, so a COMMENT round whose
       // finding anchored inline still posts no review body at all (#713).
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.MEDIUM, "src/Main.java", 10, "t", "d", null, null)),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(
-                  new ReviewResult.PreviousFindingStatus(1, "unresolved", "still broken"),
-                  new ReviewResult.PreviousFindingStatus(2, "resolved", DECLINE_NOTE)),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.MEDIUM, "src/Main.java", 10, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .previousStatuses(
+                  List.of(
+                      new ReviewResult.PreviousFindingStatus(1, "unresolved", "still broken"),
+                      new ReviewResult.PreviousFindingStatus(2, "resolved", DECLINE_NOTE)))
+              .build();
 
       reviewPublisher.postReview(
           "auth",
@@ -1262,19 +1143,12 @@ class ReviewOrchestratorTest {
     @Test
     void truncatedFirstReviewBodyNowDisclosesPartialReview() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")),
-              List.of(),
-              7);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")))
+              .omittedFiles(7)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -1290,8 +1164,10 @@ class ReviewOrchestratorTest {
     @Test
     void truncationOnlyHeldFirstReviewStillPostsThePartialReviewBody() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, true, "", List.of(), List.of(), 4);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .omittedFiles(4)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -1677,8 +1553,9 @@ class ReviewOrchestratorTest {
     @Test
     void checkSummaryForResultShouldUseZeroIssuesMessageWhenClean() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, true, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .firstReview(true)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -1689,8 +1566,10 @@ class ReviewOrchestratorTest {
     @Test
     void checkSummaryForResultShouldDiscloseTruncationInsteadOfCelebrating() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, true, "", List.of(), List.of(), 3);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .omittedFiles(3)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -1703,8 +1582,11 @@ class ReviewOrchestratorTest {
     void checkSummaryForResultShouldDiscloseTruncationAlongsideACiHold() {
       var checks = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", null));
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, true, "", List.of(), checks, 2);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .offendingCiChecks(checks)
+              .omittedFiles(2)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -1717,20 +1599,11 @@ class ReviewOrchestratorTest {
     void checkSummaryForResultShouldDiscloseUnreadableCiAlongsideAnOffendingCheck() {
       var checks = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", null));
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              checks,
-              0,
-              true);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .offendingCiChecks(checks)
+              .ciUnreadable(true)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -1749,37 +1622,20 @@ class ReviewOrchestratorTest {
               new ReviewResult.PreviousFindingStatus(3, "resolved", ""));
       var checks = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", null));
       var ciHeld =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.REQUEST_CHANGES, false, "", open, checks, 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .previousStatuses(open)
+              .offendingCiChecks(checks)
+              .build();
       var unreadable =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.REQUEST_CHANGES,
-              false,
-              "",
-              open,
-              List.of(),
-              0,
-              true);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .previousStatuses(open)
+              .ciUnreadable(true)
+              .build();
       var truncated =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.REQUEST_CHANGES,
-              false,
-              "",
-              open,
-              List.of(),
-              4);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .previousStatuses(open)
+              .omittedFiles(4)
+              .build();
 
       for (var result : List.of(ciHeld, unreadable, truncated)) {
         var summary = CheckSummaries.of(result);
@@ -1792,19 +1648,10 @@ class ReviewOrchestratorTest {
     void checkSummaryForResultShouldOmitTheOpenCountWhenNothingEarlierIsOpen() {
       var checks = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", null));
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "")),
-              checks,
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "")))
+              .offendingCiChecks(checks)
+              .build();
 
       var summary = CheckSummaries.of(result);
 
@@ -1814,19 +1661,13 @@ class ReviewOrchestratorTest {
     @Test
     void checkSummaryForResultShouldSummarizeFindingCountsWhenIssuesPresent() {
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.HIGH, "f", 1, "t", "d", null, null)),
-              0,
-              1,
-              0,
-              0,
-              RiskLevel.HIGH,
-              ReviewState.REQUEST_CHANGES,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.HIGH, "f", 1, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .highCount(1)
+              .highestRisk(RiskLevel.HIGH)
+              .firstReview(true)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -1836,19 +1677,14 @@ class ReviewOrchestratorTest {
     @Test
     void checkSummaryForResultShouldDiscloseTruncationAlongsideFindingCounts() {
       var result =
-          new ReviewResult(
-              List.of(new Finding(RiskLevel.HIGH, "f", 1, "t", "d", null, null)),
-              0,
-              1,
-              0,
-              0,
-              RiskLevel.HIGH,
-              ReviewState.REQUEST_CHANGES,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              5);
+          ReviewResult.builder(
+                  List.of(new Finding(RiskLevel.HIGH, "f", 1, "t", "d", null, null)),
+                  ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .highCount(1)
+              .highestRisk(RiskLevel.HIGH)
+              .firstReview(true)
+              .omittedFiles(5)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -1860,8 +1696,9 @@ class ReviewOrchestratorTest {
     @Test
     void checkTitleForResultShouldAppendCheckmarkWhenClean() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, true, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .firstReview(true)
+              .build();
 
       String title = VerdictBuilder.checkTitleForResult(result, BlockingStrictness.BALANCED);
 
@@ -1871,8 +1708,10 @@ class ReviewOrchestratorTest {
     @Test
     void checkTitleForResultShouldNotCelebrateTruncatedButOtherwiseCleanReview() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, true, "", List.of(), List.of(), 3);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .omittedFiles(3)
+              .build();
 
       assertFalse(
           VerdictBuilder.checkTitleForResult(result, BlockingStrictness.BALANCED).contains("✅"));
@@ -1904,8 +1743,10 @@ class ReviewOrchestratorTest {
     void shouldNotCelebrateWhenCiChecksAreOffendingDespiteNoFindings() {
       var offending = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", "failure"));
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, true, "", List.of(), offending, 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .offendingCiChecks(offending)
+              .build();
 
       assertFalse(
           VerdictBuilder.checkTitleForResult(result, BlockingStrictness.BALANCED).contains("✅"));
@@ -1918,22 +1759,11 @@ class ReviewOrchestratorTest {
     void checkSummaryUsesNeutralCiWordingWhenRequiredSetUnknown() {
       var offending = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", "failure"));
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              offending,
-              0,
-              false,
-              false,
-              ReviewResult.TruncationDetail.EMPTY);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .offendingCiChecks(offending)
+              .requiredContextsKnown(false)
+              .build();
 
       String summary = CheckSummaries.of(result);
 
@@ -6161,19 +5991,10 @@ class ReviewOrchestratorTest {
     @Test
     void shouldReturnSuccessConclusionForApprovedReview() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              RiskLevel.LOW,
-              ReviewState.APPROVE,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .highestRisk(RiskLevel.LOW)
+              .firstReview(true)
+              .build();
 
       String conclusion = result.checkRunConclusion();
 
@@ -6183,19 +6004,11 @@ class ReviewOrchestratorTest {
     @Test
     void shouldReturnFailureConclusionForRequestChangesReview() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              1,
-              0,
-              0,
-              RiskLevel.HIGH,
-              ReviewState.REQUEST_CHANGES,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .highCount(1)
+              .highestRisk(RiskLevel.HIGH)
+              .firstReview(true)
+              .build();
 
       assertEquals("failure", result.checkRunConclusion());
     }
@@ -6203,19 +6016,11 @@ class ReviewOrchestratorTest {
     @Test
     void shouldReturnNeutralConclusionForCommentReview() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .firstReview(true)
+              .build();
 
       assertEquals("neutral", result.checkRunConclusion());
     }
@@ -6225,19 +6030,14 @@ class ReviewOrchestratorTest {
   class PostInlineComments {
 
     private ReviewResult resultWithFinding(Finding finding, ReviewState state) {
-      return new ReviewResult(
-          List.of(finding),
-          finding.risk() == RiskLevel.CRITICAL ? 1 : 0,
-          finding.risk() == RiskLevel.HIGH ? 1 : 0,
-          finding.risk() == RiskLevel.MEDIUM ? 1 : 0,
-          finding.risk() == RiskLevel.LOW ? 1 : 0,
-          finding.risk(),
-          state,
-          true,
-          "",
-          List.of(),
-          List.of(),
-          0);
+      return ReviewResult.builder(List.of(finding), ReviewResult.Verdict.of(state))
+          .criticalCount(finding.risk() == RiskLevel.CRITICAL ? 1 : 0)
+          .highCount(finding.risk() == RiskLevel.HIGH ? 1 : 0)
+          .mediumCount(finding.risk() == RiskLevel.MEDIUM ? 1 : 0)
+          .lowCount(finding.risk() == RiskLevel.LOW ? 1 : 0)
+          .highestRisk(finding.risk())
+          .firstReview(true)
+          .build();
     }
 
     /**
@@ -6736,19 +6536,13 @@ class ReviewOrchestratorTest {
               null,
               null);
       var result =
-          new ReviewResult(
-              List.of(lowConfidence, mediumConfidence),
-              0,
-              0,
-              2,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(lowConfidence, mediumConfidence),
+                  ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(2)
+              .highestRisk(RiskLevel.MEDIUM)
+              .firstReview(true)
+              .build();
       var resolver =
           new DiffLineResolver(
               Map.of(
@@ -6933,19 +6727,13 @@ class ReviewOrchestratorTest {
               null,
               null);
       var result =
-          new ReviewResult(
-              List.of(lowConfidence, inline),
-              0,
-              0,
-              1,
-              1,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(lowConfidence, inline), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .lowCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .firstReview(true)
+              .build();
       var resolver =
           new DiffLineResolver(
               Map.of(
@@ -6979,19 +6767,11 @@ class ReviewOrchestratorTest {
       var first = new Finding(RiskLevel.MEDIUM, "src/A.java", 10, "One", "desc", null, null);
       var second = new Finding(RiskLevel.MEDIUM, "src/B.java", 20, "Two", "desc", null, null);
       var result =
-          new ReviewResult(
-              List.of(first, second),
-              0,
-              0,
-              2,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(first, second), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(2)
+              .highestRisk(RiskLevel.MEDIUM)
+              .firstReview(true)
+              .build();
       var resolver =
           new DiffLineResolver(
               Map.of(
@@ -7018,19 +6798,11 @@ class ReviewOrchestratorTest {
       var first = new Finding(RiskLevel.MEDIUM, "src/A.java", 10, "One", "desc one", null, null);
       var second = new Finding(RiskLevel.HIGH, "src/B.java", 20, "Two", "desc two", null, null);
       var result =
-          new ReviewResult(
-              List.of(first, second),
-              0,
-              0,
-              2,
-              0,
-              RiskLevel.HIGH,
-              ReviewState.REQUEST_CHANGES,
-              false,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(first, second), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .mediumCount(2)
+              .highestRisk(RiskLevel.HIGH)
+              .build();
       var resolver =
           new DiffLineResolver(
               Map.of(
@@ -7092,19 +6864,12 @@ class ReviewOrchestratorTest {
       rejectFileLevelComments();
       var finding = new Finding(RiskLevel.MEDIUM, "missing.java", 10, "Bug", "desc", null, null);
       var result =
-          new ReviewResult(
-              List.of(finding),
-              0,
-              0,
-              1,
-              0,
-              RiskLevel.MEDIUM,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              6);
+          ReviewResult.builder(List.of(finding), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .mediumCount(1)
+              .highestRisk(RiskLevel.MEDIUM)
+              .firstReview(true)
+              .omittedFiles(6)
+              .build();
 
       reviewPublisher.postReview(
           "Bearer tok",
@@ -7140,19 +6905,15 @@ class ReviewOrchestratorTest {
       var nullDescription =
           new Finding(RiskLevel.LOW, "old.java", 30, "Unused import", null, null, null);
       var result =
-          new ReviewResult(
-              List.of(finding, blankDescription, nullDescription),
-              1,
-              1,
-              1,
-              0,
-              RiskLevel.CRITICAL,
-              ReviewState.REQUEST_CHANGES,
-              false, // follow-up: no summary comment is posted
-              "",
-              List.of(),
-              List.of(),
-              0);
+          // A follow-up (not a first review): no summary comment is posted.
+          ReviewResult.builder(
+                  List.of(finding, blankDescription, nullDescription),
+                  ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .criticalCount(1)
+              .highCount(1)
+              .mediumCount(1)
+              .highestRisk(RiskLevel.CRITICAL)
+              .build();
 
       reviewPublisher.postReview(
           "Bearer tok",
@@ -7196,19 +6957,12 @@ class ReviewOrchestratorTest {
               null,
               null);
       var result =
-          new ReviewResult(
-              List.of(anchored, floating),
-              1,
-              1,
-              0,
-              0,
-              RiskLevel.CRITICAL,
-              ReviewState.REQUEST_CHANGES,
-              false,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(
+                  List.of(anchored, floating), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .criticalCount(1)
+              .highCount(1)
+              .highestRisk(RiskLevel.CRITICAL)
+              .build();
 
       reviewPublisher.postReview(
           "Bearer tok",
@@ -7257,19 +7011,14 @@ class ReviewOrchestratorTest {
               null,
               null);
       var result =
-          new ReviewResult(
-              List.of(anchored, floating),
-              1,
-              1,
-              0,
-              0,
-              RiskLevel.CRITICAL,
-              ReviewState.REQUEST_CHANGES,
-              true, // first review: summary comment carries the Key Findings (brief, no
-              "",
-              List.of(),
-              List.of(),
-              0);
+          // A first review: the summary comment carries the Key Findings.
+          ReviewResult.builder(
+                  List.of(anchored, floating), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .criticalCount(1)
+              .highCount(1)
+              .highestRisk(RiskLevel.CRITICAL)
+              .firstReview(true)
+              .build();
 
       reviewPublisher.postReview(
           "Bearer tok",
@@ -7305,19 +7054,12 @@ class ReviewOrchestratorTest {
           new Finding(RiskLevel.LOW, "missing.java", 99, "Beyond top five", "d", null, null);
       findings.add(beyond);
       var result =
-          new ReviewResult(
-              findings,
-              0,
-              5,
-              0,
-              1,
-              RiskLevel.HIGH,
-              ReviewState.REQUEST_CHANGES,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(findings, ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .highCount(5)
+              .lowCount(1)
+              .highestRisk(RiskLevel.HIGH)
+              .firstReview(true)
+              .build();
 
       reviewPublisher.postReview(
           "Bearer tok",
@@ -7341,8 +7083,9 @@ class ReviewOrchestratorTest {
     @Test
     void shouldApproveCleanPrFromPostReview() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, true, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .firstReview(true)
+              .build();
 
       reviewPublisher.postReview("Bearer tok", "owner", "repo", 7, "sha", result, resolverFor());
 
@@ -7362,8 +7105,7 @@ class ReviewOrchestratorTest {
     @Test
     void shouldApproveCleanFollowUpWithCelebrationBody() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, false, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE)).build();
 
       reviewPublisher.postReview("Bearer tok", "owner", "repo", 7, "sha", result, resolverFor());
 
@@ -7834,19 +7576,14 @@ class ReviewOrchestratorTest {
       session.id = 7L;
       session.setAiResponseJson("{\"findings\":[]}");
       var result =
-          new ReviewResult(
-              List.of(),
-              1,
-              2,
-              3,
-              4,
-              RiskLevel.HIGH,
-              ReviewState.REQUEST_CHANGES,
-              true,
-              "",
-              List.of(),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .criticalCount(1)
+              .highCount(2)
+              .mediumCount(3)
+              .lowCount(4)
+              .highestRisk(RiskLevel.HIGH)
+              .firstReview(true)
+              .build();
 
       orchestrator.applyReviewResult(session, result);
 
@@ -7873,8 +7610,9 @@ class ReviewOrchestratorTest {
       var session = new ReviewSession();
       session.id = 8L;
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, true, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .firstReview(true)
+              .build();
 
       orchestrator.applyReviewResult(session, result);
 
@@ -7896,8 +7634,9 @@ class ReviewOrchestratorTest {
       session.setDurationMs(500_000L);
       session.setErrorMessage("OpenAI REST API returned a response that could not be converted");
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, true, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .firstReview(true)
+              .build();
 
       orchestrator.applyReviewResult(session, result);
 
@@ -8398,19 +8137,10 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldPostCommentReviewWhenUnresolvedRemain() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -8424,19 +8154,10 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldRequestChangesWhenUnresolvedRemainBlocking() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.REQUEST_CHANGES,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -8449,19 +8170,11 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldSkipDuplicateCommentReviewOnFirstReviewWhenOnlyCiPending() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .offendingCiChecks(
+                  List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8474,19 +8187,13 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostUnresolvedCommentOnFirstReviewWhenSummaryPosted() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")),
-              List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")))
+              .offendingCiChecks(
+                  List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8502,8 +8209,10 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostTruncatedCommentOnFirstReviewWhenSummaryPosted() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, true, "", List.of(), List.of(), 3);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .omittedFiles(3)
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8519,19 +8228,11 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostRequestChangesWhenSummaryPosted() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.REQUEST_CHANGES,
-              true,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.REQUEST_CHANGES))
+              .firstReview(true)
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8546,19 +8247,11 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostCiPendingCommentOnFirstReviewWhenSummaryDidNotPost() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              true,
-              "",
-              List.of(),
-              List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .firstReview(true)
+              .offendingCiChecks(
+                  List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -8572,19 +8265,10 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostCommentReviewOnFollowUpWhenCiPending() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(),
-              List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .offendingCiChecks(
+                  List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)))
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -8603,8 +8287,7 @@ class ReviewOrchestratorTest {
 
     private void postCleanFollowUp(List<GitHubReviewClient.ReviewResponse> priorReviews) {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, false, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE)).build();
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
               "auth",
@@ -8691,19 +8374,10 @@ class ReviewOrchestratorTest {
       // A round held back from APPROVE is not the verdict the earlier approval stated, so it posts
       // and says why it does not approve, even over a bot approval of the same head (#1144).
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(),
-              List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .offendingCiChecks(
+                  List.of(new ReviewResult.CiCheck("build", "check-run", "pending", null)))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8727,19 +8401,10 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostUnresolvedCommentReviewOnSummaryOnlyRerun() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")),
-              List.of(),
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "still")))
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8755,8 +8420,9 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostNoIssuesReviewOnSummaryTriggeredFirstReview() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.APPROVE, true, "", List.of(), List.of(), 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .firstReview(true)
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -8771,8 +8437,9 @@ class ReviewOrchestratorTest {
     @Test
     void postReviewShouldStillPostReviewOnSummaryOnlyRerunWhenTruncated() {
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, false, "", List.of(), List.of(), 3);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .omittedFiles(3)
+              .build();
 
       reviewPublisher.postReview(
           new ReviewPublisher.PostReviewRequest(
@@ -11043,8 +10710,9 @@ class ReviewOrchestratorTest {
                   "failure"),
               new ReviewResult.CiCheck("unit tests (jdk 25)", "status", "pending", null));
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, false, "", List.of(), offending, 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .offendingCiChecks(offending)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11077,8 +10745,9 @@ class ReviewOrchestratorTest {
               .map(name -> new ReviewResult.CiCheck(name, "check-run", "failing", "failure"))
               .toList();
       var result =
-          new ReviewResult(
-              List.of(), 0, 0, 0, 0, null, ReviewState.COMMENT, false, "", List.of(), offending, 0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .offendingCiChecks(offending)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11098,19 +10767,11 @@ class ReviewOrchestratorTest {
               new ReviewResult.CiCheck("build", "check-run", "failing", "failure"),
               new ReviewResult.CiCheck("lint", "status", "pending", null));
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")),
-              offending,
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")))
+              .offendingCiChecks(offending)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11143,19 +10804,10 @@ class ReviewOrchestratorTest {
       // and stays the lead-in.
       var offending = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", "failure"));
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "")),
-              offending,
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(List.of(new ReviewResult.PreviousFindingStatus(1, "resolved", "")))
+              .offendingCiChecks(offending)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11173,20 +10825,11 @@ class ReviewOrchestratorTest {
     @Test
     void shouldDiscloseUnreadableCiInTheFollowUpPostReviewBody() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")),
-              List.of(),
-              0,
-              true);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .previousStatuses(
+                  List.of(new ReviewResult.PreviousFindingStatus(1, "unresolved", "")))
+              .ciUnreadable(true)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11206,20 +10849,9 @@ class ReviewOrchestratorTest {
     @Test
     void shouldDiscloseUnreadableCiWithoutUnresolvedFindingsInTheFollowUpBody() {
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(),
-              List.of(),
-              0,
-              true);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .ciUnreadable(true)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11238,20 +10870,10 @@ class ReviewOrchestratorTest {
     void shouldDiscloseBothOffendingChecksAndUnreadableCiWhenHeldByEach() {
       var offending = List.of(new ReviewResult.CiCheck("build", "check-run", "failing", "failure"));
       var result =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              null,
-              ReviewState.COMMENT,
-              false,
-              "",
-              List.of(),
-              offending,
-              0,
-              true);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.COMMENT))
+              .offendingCiChecks(offending)
+              .ciUnreadable(true)
+              .build();
 
       reviewPublisher.postReview("auth", "owner", "repo", 5, "sha", result, resolverFor());
 
@@ -11270,19 +10892,11 @@ class ReviewOrchestratorTest {
     @Test
     void shouldCoverCiCheckMethods() {
       var nullChecksResult =
-          new ReviewResult(
-              List.of(),
-              0,
-              0,
-              0,
-              0,
-              RiskLevel.LOW,
-              ReviewState.APPROVE,
-              true,
-              "",
-              List.of(),
-              null,
-              0);
+          ReviewResult.builder(List.of(), ReviewResult.Verdict.of(ReviewState.APPROVE))
+              .highestRisk(RiskLevel.LOW)
+              .firstReview(true)
+              .offendingCiChecks(null)
+              .build();
       assertTrue(nullChecksResult.offendingCiChecks().isEmpty());
       var failing = new ReviewResult.CiCheck("build", "check-run", "failing", "failure");
       var pending = new ReviewResult.CiCheck("lint", "status", "pending", "pending");
